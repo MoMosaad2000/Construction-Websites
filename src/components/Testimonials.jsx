@@ -1,122 +1,16 @@
-﻿// src/components/Testimonials.jsx
-import React from 'react'
 import styled from 'styled-components'
-
-// صور الشهادات
-import devImg from '../assets/تأهيل.jpg'             // مؤهل مطور عقاري
-import classImg from '../assets/تصنيف.jpg'          // تصنيف المنشآت
-import profImg from '../assets/مزاولة مهنه.jpg'      // مزاولة مهنة (لأجهزة الحريق ومعدات الإطفاء)
-import activityImg from '../assets/نشاط.jpg'         // شهادة نشاط
-
-// روابط ملفات الـ PDF
+import { FiExternalLink } from 'react-icons/fi'
+import devImg from '../assets/تأهيل.jpg'
+import classImg from '../assets/تصنيف.jpg'
+import profImg from '../assets/مزاولة مهنه.jpg'
+import baladyImg from '../assets/بلدي.png'
+import contractorImg from '../assets/شهادة مقاول.png'
 import fireMaintPdf from '../assets/تركيب وصيانه اجهزة الحريق.pdf'
 import fireEquipPdf from '../assets/معدات الاظفاء.pdf'
 import devPdf from '../assets/شهادة تأهيل مطور عقاري.pdf'
-import classPdf from '../assets/ﺷﻬﺎﺩﺓ ﺗﺼﻨﻴﻒ ﺍﻟﻤﻨﺸﺄﺕ.pdf'
-import actPdf from '../assets/نشاط.pdf'
-
-const Section = styled.section`
-  padding: 4rem 2rem;
-  background: #fff;
-`
-
-const Heading = styled.h2`
-  font-size: 2rem;
-  font-weight: bold;
-  color: #001f3f;
-  text-align: center;
-  margin-bottom: 2rem;
-`
-
-const Grid = styled.div`
-  display: flex;
-  flex-wrap: wrap;
-  gap: 2rem;
-  justify-content: center;
-`
-
-const Card = styled.div`
-  width: 190px;
-  text-align: center;
-`
-
-const ImageWrapper = styled.div`
-  width: 140px;
-  height: 140px;
-  border-radius: 50%;
-  overflow: hidden;
-  margin: 0 auto;
-- background: #fff;
-  background: #fff;      /* خلفية بيضاء */
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: transform 0.2s;
-
-  &:hover {
-    transform: scale(1.05);
-  }
-`
-
-
-const CertImg = styled.img`
-  width: 100%;
-  height: 100%;
-  object- fit: contain;   /* عرض كامل للصورة دون قص */
-  padding: 0.8rem;
-`
-
-const CertName = styled.p`
-  margin-top: 0.75rem;
-  font-weight: bold;
-  color: #001f3f;
-`
-
-export default function Testimonials() {
-    const certificates = [
-        {
-            name: 'شهادة تركيب وصيانة أجهزة الحريق',
-            img: profImg,
-            pdf: fireMaintPdf
-        },
-        {
-            name: 'شهادة معدات الإطفاء',
-            img: profImg,
-            pdf: fireEquipPdf
-        },
-        {
-            name: 'شهادة تأهيل مطور عقاري',
-            img: devImg,
-            pdf: devPdf
-        },
-        {
-            name: 'شهادة تصنيف المنشآت',
-            img: classImg,
-            pdf: classPdf
-        },
-        {
-            name: 'شهادة نشاط',
-            img: activityImg,
-            pdf: actPdf
-        }
-    ]
-
-    return (
-        <Section id="testimonials">
-            <Heading>الشهادات</Heading>
-            <Grid>
-                {certificates.map(cert => (
-                    <Card key={cert.name}>
-                        <a href={cert.pdf} target="_blank" rel="noopener noreferrer">
-                            <ImageWrapper>
-                                <CertImg src={cert.img} alt={cert.name} />
-                            </ImageWrapper>
-                        </a>
-                        <CertName>{cert.name}</CertName>
-                    </Card>
-                ))}
-            </Grid>
-        </Section>
-    )
-}
+import baladyPdf from '../assets/بلدي.pdf'
+import contractorPdf from '../assets/شهادة مقاول.pdf'
+import { useSite } from '../context/SiteContext'
+import { certificateTranslations, t } from '../translations'
+const Section=styled.section`padding:110px 0;border-bottom:1px solid var(--line);background:var(--bg-2);.head{margin-bottom:40px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.card{padding:18px;border:1px solid var(--line);min-width:0;background:var(--bg)}.img{aspect-ratio:4/3;background:#fff;border:1px solid var(--line);display:grid;place-items:center;padding:10px;overflow:hidden}.img img{width:100%;height:100%;object-fit:contain}.card h3{font-size:13px;line-height:1.7;margin:16px 0 8px}.link{color:var(--gold);font-size:12px;display:inline-flex;align-items:center;gap:6px}@media(max-width:850px){.grid{grid-template-columns:repeat(2,1fr)}}@media(max-width:560px){padding:82px 0;.grid{grid-template-columns:1fr}}`
+export default function Testimonials(){const{lang}=useSite();const c=t[lang];const items=[['شهادة عضوية مقاول',contractorImg,contractorPdf],['رخصة نشاط تجاري - بلدي',baladyImg,baladyPdf],['شهادة تركيب وصيانة أجهزة الحريق',profImg,fireMaintPdf],['شهادة معدات الإطفاء',profImg,fireEquipPdf],['شهادة تأهيل مطور عقاري',devImg,devPdf],['شهادة تصنيف المنشآت',classImg,null]];return <Section id="testimonials"><div className="site-container"><div className="head"><div className="section-kicker">{c.certKicker}</div><h2 className="section-title">{c.certTitle}</h2><p className="section-subtitle">{c.certText}</p></div><div className="grid">{items.map(([name,img,pdf])=><article className="card" key={name}><div className="img"><img src={img} alt={lang==='ar'?name:(certificateTranslations[name]||name)}/></div><h3>{lang==='ar'?name:(certificateTranslations[name]||name)}</h3>{pdf&&<a className="link" href={pdf} target="_blank" rel="noreferrer">PDF <FiExternalLink/></a>}</article>)}</div></div></Section>}

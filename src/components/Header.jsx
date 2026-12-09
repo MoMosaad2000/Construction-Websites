@@ -1,210 +1,304 @@
-﻿// src/components/Header.jsx
-import React, { useState, useEffect, useRef } from 'react'
-import styled from 'styled-components'
-import { FiMail, FiPhone } from 'react-icons/fi'
-import { FaBars, FaTimes } from 'react-icons/fa'
-import logoSrc from '../assets/logo2.png'
+﻿import { useEffect, useState } from "react";
+import styled from "styled-components";
+import { FiMenu, FiMoon, FiSun, FiX } from "react-icons/fi";
+import logo from "../assets/logo.png";
+import { useSite } from "../context/SiteContext";
+import { t } from "../translations";
 
-const colors = {
-    navy: '#001f3f',
-    overlay: 'rgba(255,255,255,0.1)',
-}
-
-const HeaderContainer = styled.header`
+const Progress = styled.div`
   position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  z-index: 1000;
-  transition: transform 0.3s ease-in-out;
-  transform: translateY(${p => (p.hide ? '-100%' : '0')});
-
-  /* على الموبايل: اجعل الهيدر دائمًا ظاهراً */
-  @media (max-width: 767px) {
-    transform: translateY(0) !important;
-  }
-`
-
-const TopBar = styled.div`
-  display: flex;
-  justify-content: center;
-  gap: 1rem;
-  padding: 0.3rem 1rem;
+  inset: 0 0 auto;
+  height: 2px;
+  z-index: 1400;
   background: transparent;
-  color: ${colors.navy};
-  font-size: 0.85rem;
-`
-
-const NavBar = styled.nav`
-  position: relative;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  background: ${colors.overlay};
-  backdrop-filter: blur(10px);
-  padding: 0.5rem 1rem;
-`
-
-const Logo = styled.img`
-  height: 80px;
-  object-fit: contain;
-  margin-bottom: 0;
-
-  @media (min-width: 768px) {
-    position: absolute;
-    right: 2rem;
-    height: 100px;
+  > span {
+    display: block;
+    height: 100%;
+    background: var(--gold);
   }
-`
-
-const NavList = styled.ul`
-  display: flex;
-  gap: 2rem;
-  list-style: none;
-
-  @media (max-width: 767px) {
-    display: none;
-  }
-`
-
-const NavLink = styled.a`
-  color: ${colors.navy};
-  font-weight: bold;
-  font-size: 1rem;
-  text-decoration: none;
-  transition: color 0.3s;
-
-  &:hover {
-    color: #000;
-  }
-`
-
-const MenuButton = styled.button`
-  display: none;
-
-  @media (max-width: 767px) {
-    display: flex;
-    background: none;
-    border: none;
-    color: ${colors.navy};
-    font-size: 1.5rem;
-    position: absolute;
-    left: 1rem;
-    top: 1rem;
-    cursor: pointer;
-  }
-`
-
-const SideMenu = styled.div`
+`;
+const HeaderShell = styled.header`
   position: fixed;
-  top: 0;
-  right: ${p => (p.open ? '0' : '-100%')};
-  width: 50%;
-  max-width: 300px;
-  height: 100vh;
-  background: #fff;
-  box-shadow: -2px 0 8px rgba(0, 0, 0, 0.2);
+  inset: 18px 0 auto;
+  z-index: 1300;
+  pointer-events: none;
+  .layout {
+    width: min(1460px, calc(100% - 40px));
+    margin: auto;
+    display: grid;
+    grid-template-columns: minmax(260px, 1fr) auto minmax(260px, 1fr);
+    align-items: center;
+    gap: 20px;
+  }
+  @media (max-width: 1180px) {
+    inset: 12px 0 auto;
+    .layout {
+      width: min(100% - 24px, 1460px);
+      grid-template-columns: 1fr auto;
+    }
+  }
+`;
+const Brand = styled.a`
+  pointer-events: auto;
+  justify-self: start;
   display: flex;
-  flex-direction: column;
-  padding: 2rem 1rem;
-  transition: right 0.3s ease-in-out;
-  z-index: 1500;
-
-  @media (min-width: 768px) {
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 7px 9px;
+  img {
+    width: 120px;
+    height: 120px;
+    object-fit: contain;
+    background: transparent !important;
+    border: 0 !important;
+    padding: 0 !important;
+    mix-blend-mode: multiply;
+  }
+  strong {
+    display: block;
+    font-size: 16px;
+    white-space: nowrap;
+  }
+  .en {
+    font-size: 8px;
+    letter-spacing: 0.2em;
+    color: var(--muted);
+    margin-top: 3px;
+  }
+  :root[data-theme="dark"] & img {
+    mix-blend-mode: screen;
+  }
+  @media (max-width: 640px) {
+    strong,
+    .en {
+      display: none;
+    }
+    img {
+      width: 54px;
+      height: 54px;
+    }
+  }
+`;
+const NavPill = styled.nav`
+  pointer-events: auto;
+  justify-self: center;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 7px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: rgba(2, 8, 23, 0.52);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: 0 10px 34px rgba(0, 0, 0, 0.1);
+  :root[data-theme="light"] & {
+    background: rgba(255, 255, 255, 0.42);
+    box-shadow: 0 10px 34px rgba(17, 32, 51, 0.07);
+  }
+  a {
+    position: relative;
+    font-size: 13px;
+    font-weight: 650;
+    color: var(--text);
+    padding: 10px 13px;
+    border-radius: 999px;
+    white-space: nowrap;
+    transition:
+      color 0.2s,
+      background 0.2s,
+      transform 0.2s;
+  }
+  a:hover,
+  a.active {
+    color: var(--text);
+    background: rgba(255, 255, 255, 0.055);
+  }
+  :root[data-theme="light"] & a {
+    color: #111820;
+  }
+  :root[data-theme="light"] & a:hover,
+  :root[data-theme="light"] & a.active {
+    color: #071b36;
+    background: rgba(7, 27, 54, 0.075);
+  }
+  a.active:after {
+    content: "";
+    position: absolute;
+    inset: auto 16px 4px;
+    height: 1px;
+    background: var(--gold);
+  }
+  @media (max-width: 1180px) {
     display: none;
   }
-`
-
-const SideNavList = styled.ul`
+`;
+const Actions = styled.div`
+  pointer-events: auto;
+  justify-self: end;
   display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
-  list-style: none;
-  margin-top: 2rem;
-`
-
-const SideNavLink = styled.a`
-  color: ${colors.navy};
-  font-weight: bold;
-  font-size: 1.1rem;
-  text-decoration: none;
-  transition: color 0.3s;
-
-  &:hover {
-    color: #000;
+  align-items: center;
+  gap: 8px;
+`;
+const Control = styled.button`
+  height: 42px;
+  min-width: 42px;
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: rgba(2, 8, 23, 0.45);
+  backdrop-filter: blur(16px);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  :root[data-theme="light"] & {
+    background: rgba(255, 255, 255, 0.44);
   }
-`
-
-const menu = [
-    { label: 'الرئيسية', href: 'home' },
-    { label: 'خدماتنا', href: 'services' },
-    { label: 'مشاريعنا', href: 'projects' },
-    { label: 'الشهادات', href: 'testimonials' },
-    { label: 'تواصل معنا', href: 'contact' },
-]
-
+`;
+const Quote = styled.a`
+  height: 42px;
+  padding: 0 16px;
+  border: 1px solid rgba(199, 154, 59, 0.72);
+  border-radius: 12px;
+  background: rgba(2, 8, 23, 0.42);
+  backdrop-filter: blur(16px);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--text);
+  :root[data-theme="light"] & {
+    background: rgba(255, 255, 255, 0.42);
+  }
+  @media (max-width: 720px) {
+    display: none;
+  }
+`;
+const MenuButton = styled(Control)`
+  @media (min-width: 1181px) {
+    display: none;
+  }
+`;
+const Mobile = styled.div`
+  position: fixed;
+  inset: 82px 12px auto;
+  z-index: 1290;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: 22px;
+  padding: 18px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+  nav {
+    display: grid;
+  }
+  a {
+    font-size: 18px;
+    font-weight: 700;
+    padding: 14px;
+    border-bottom: 1px solid var(--line);
+  }
+  .mobile-quote {
+    display: inline-flex;
+    margin-top: 16px;
+    border: 1px solid var(--gold);
+    border-radius: 12px;
+    padding: 12px 16px;
+    color: var(--gold);
+    font-weight: 800;
+  }
+`;
 export default function Header() {
-    const [hide, setHide] = useState(false)
-    const [open, setOpen] = useState(false)
-    const prevScroll = useRef(window.pageYOffset)
-
-    useEffect(() => {
-        const onScroll = () => {
-            const current = window.pageYOffset
-            // فقط على الديسكتوب نخفي الهيدر عند النزول
-            if (window.innerWidth > 767) {
-                setHide(current > prevScroll.current)
-            }
-            prevScroll.current = current
-        }
-
-        window.addEventListener('scroll', onScroll)
-        return () => window.removeEventListener('scroll', onScroll)
-    }, [])
-
-    return (
-        <>
-            <HeaderContainer hide={hide}>
-                <TopBar>
-                    <span>
-                        <FiPhone />966557757522+
-                    </span>
-                    <span>
-                        <FiMail /> alamaakin@gmail.com
-                    </span>
-                </TopBar>
-
-                <NavBar>
-                    <MenuButton onClick={() => setOpen(o => !o)}>
-                        {open ? <FaTimes /> : <FaBars />}
-                    </MenuButton>
-
-                    <NavList>
-                        {menu.map(item => (
-                            <li key={item.href}>
-                                <NavLink href={`#${item.href}`}>{item.label}</NavLink>
-                            </li>
-                        ))}
-                    </NavList>
-
-                    <Logo src={logoSrc} alt="شعار الأماكن المميزة" />
-                </NavBar>
-            </HeaderContainer>
-
-            <SideMenu open={open}>
-                <SideNavList>
-                    {menu.map(item => (
-                        <li key={item.href}>
-                            <SideNavLink
-                                href={`#${item.href}`}
-                                onClick={() => setOpen(false)}
-                            >
-                                {item.label}
-                            </SideNavLink>
-                        </li>
-                    ))}
-                </SideNavList>
-            </SideMenu>
-        </>
-    )
+  const { lang, setLang, theme, setTheme } = useSite();
+  const c = t[lang];
+  const [open, setOpen] = useState(false);
+  const [progress, setProgress] = useState(0);
+  const [active, setActive] = useState("home");
+  const items = [
+    "home",
+    "about",
+    "services",
+    "projects",
+    "equipment",
+    "testimonials",
+    "contact",
+  ];
+  useEffect(() => {
+    const onScroll = () => {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      setProgress(max > 0 ? (window.scrollY / max) * 100 : 0);
+      let current = "home";
+      items.forEach((id) => {
+        const el = document.getElementById(id);
+        if (el && window.scrollY >= el.offsetTop - 160) current = id;
+      });
+      setActive(current);
+    };
+    onScroll();
+    addEventListener("scroll", onScroll, { passive: true });
+    return () => removeEventListener("scroll", onScroll);
+  }, []);
+  return (
+    <>
+      <Progress>
+        <span style={{ width: `${progress}%` }} />
+      </Progress>
+      <HeaderShell>
+        <div className="layout">
+          <Brand href="#home">
+            <img src={logo} alt={c.brand} />
+            <div>
+              <strong>{c.brand}</strong>
+              <div className="en">{c.brandEn}</div>
+            </div>
+          </Brand>
+          <NavPill>
+            {items.map((id) => (
+              <a
+                key={id}
+                className={active === id ? "active" : ""}
+                href={`#${id}`}
+              >
+                {c.nav[id]}
+              </a>
+            ))}
+          </NavPill>
+          <Actions>
+            <Quote href="#contact">{c.quote}</Quote>
+            <Control onClick={() => setLang(lang === "ar" ? "en" : "ar")}>
+              {c.languageButton}
+            </Control>
+            <Control
+              onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+            >
+              {theme === "dark" ? <FiSun /> : <FiMoon />}
+            </Control>
+            <MenuButton onClick={() => setOpen((v) => !v)}>
+              {open ? <FiX /> : <FiMenu />}
+            </MenuButton>
+          </Actions>
+        </div>
+      </HeaderShell>
+      {open && (
+        <Mobile>
+          <nav>
+            {items.map((id) => (
+              <a key={id} href={`#${id}`} onClick={() => setOpen(false)}>
+                {c.nav[id]}
+              </a>
+            ))}
+          </nav>
+          <a
+            className="mobile-quote"
+            href="#contact"
+            onClick={() => setOpen(false)}
+          >
+            {c.quote}
+          </a>
+        </Mobile>
+      )}
+    </>
+  );
 }
